@@ -103,10 +103,15 @@ export async function fetchContributions(username, { token, request = fetch } = 
   }).sort((first, second) => first.timestamp - second.timestamp);
 
   if (days.length === 0) {
-    throw new Error('GitHub GraphQL returned an invalid contribution date range with no calendar days. Check public contribution access for the token.');
+    throw new Error('GitHub GraphQL returned an invalid contribution date range with no calendar days.');
   }
-  if (days.at(-1).timestamp - days[0].timestamp > 366 * dayInMilliseconds) {
-    throw new Error(`GitHub GraphQL returned an invalid contribution date range from ${days[0].date} to ${days.at(-1).date}.`);
+
+  const firstDay = days[0];
+  const lastDay = days.at(-1);
+  // GitHub can extend the default calendar backward to fill its first week.
+  const leadingDays = new Date(firstDay.timestamp).getUTCDay() === 0 ? 6 : 0;
+  if (lastDay.timestamp - firstDay.timestamp > (366 + leadingDays) * dayInMilliseconds) {
+    throw new Error(`GitHub GraphQL returned an invalid contribution date range from ${firstDay.date} to ${lastDay.date}.`);
   }
   if (days.some((day, index) => index > 0 && day.timestamp === days[index - 1].timestamp)) {
     throw new Error('GitHub GraphQL returned an invalid contribution date range with duplicate dates.');
