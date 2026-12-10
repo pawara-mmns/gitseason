@@ -3,10 +3,11 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fetchContributions } from './contributions.js';
 import { renderSvg } from './render-svg.js';
+import { themeForDate } from './themes.js';
 
-export async function buildChart({ username, token, request, outputDirectory = 'dist' }) {
+export async function buildChart({ username, token, request, outputDirectory = 'dist', date = new Date() }) {
   const calendar = await fetchContributions(username, { token, request });
-  const svg = renderSvg(calendar);
+  const svg = renderSvg(calendar, themeForDate(date));
   const directory = join(outputDirectory, 'charts', calendar.username);
   const output = join(directory, 'auto.svg');
   const temporaryFile = join(directory, `.auto-${randomUUID()}.tmp`);
