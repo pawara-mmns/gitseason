@@ -1,6 +1,14 @@
 # GitSeason
 
-GitSeason turns the past year of GitHub contribution activity into an SVG for `pawara-mmns`. Node.js fetches the calendar from GitHub GraphQL and renders a heatmap. GitHub Actions regenerates the file and deploys it directly to GitHub Pages. The project uses only GitHub services and has zero npm dependencies. GitHub Free includes Pages and standard hosted runners for public repositories. [Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+GitSeason turns a GitHub user's past year of contribution activity into an SVG. Node.js fetches the calendar from GitHub GraphQL and renders a heatmap. GitHub Actions regenerates the files and deploys them directly to GitHub Pages. The project uses only GitHub services and has zero npm dependencies. GitHub Free includes Pages and standard hosted runners for public repositories. [Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+
+## Register your chart
+
+1. Sign in to GitHub and open the [GitSeason registration form](https://github.com/pawara-mmns/gitseason/issues/new?template=register-chart.yml).
+2. Keep the prefilled title, check the consent box, and submit. GitSeason uses the account that opens the issue. One open registration per account is enough.
+3. The workflow posts your SVG link and README Markdown in the issue after publishing. Your URL follows `https://pawara-mmns.github.io/gitseason/charts/<username>/auto.svg`, with your GitHub username in lowercase.
+
+Keep the registration issue open to refresh your chart automatically. Closing your registration removes it in the next successful deployment unless you have another open registration. `pawara-mmns` is the project's built-in chart and is generated on every run.
 
 ## Run locally
 
@@ -36,7 +44,7 @@ Open `dist/charts/pawara-mmns/auto.svg` after a successful build. A failed fetch
 3. Open **Actions → Publish GitSeason chart → Run workflow** on the default branch. Wait for both `build` and `deploy` to succeed, then open the chart URL below.
 4. If GitHub GraphQL denies access to the calendar with the built-in Actions token, add a fine-grained personal access token with **Public repositories (read-only)** access under **Settings → Secrets and variables → Actions → New repository secret**. Name the secret `GITSEASON_TOKEN` and rerun the workflow. The override is passed only to the chart-generation step. [Managing personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [Using secrets in Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions)
 
-The workflow runs at `00:17`, `06:17`, `12:17`, and `18:17` UTC on the default branch. Each run tests, builds, uploads `dist/` as a Pages artifact, and explicitly deploys it in the same workflow. The deployment job gets Pages and OIDC write access. A failed build leaves the prior deployment online. GitHub may delay scheduled runs or disable them after 60 days without repository activity. [Custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+The workflow runs at `00:17`, `06:17`, `12:17`, and `18:17` UTC on the default branch. Opening, reopening, or closing a registration also triggers a refresh. Each run tests the code, reads open registration issues, and uploads and deploys a fresh Pages artifact in the same workflow. A separate job replies to new registrations after the deployment succeeds. A failed build leaves the prior deployment online. If GitHub GraphQL fails for a registered user, the build keeps their last published SVG when available and retries the data fetch on the next run. GitHub may delay scheduled runs or disable them after 60 days without repository activity. [Custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
 ## Seasonal themes
 
