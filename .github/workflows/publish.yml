@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+  issues:
+    types: [opened, reopened, closed]
 
 permissions: {}
 
@@ -13,12 +15,19 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'issues' ||
+      (github.event.issue.user.type == 'User' && github.event.issue.title == '[GitSeason] Register my chart' &&
+      contains(github.event.issue.body, 'Publish and automatically refresh a chart of my public GitHub contributions.')))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
+      issues: read
       pages: read
+    outputs:
+      receipts: ${{ steps.site.outputs.receipts }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,17 +41,19 @@ jobs:
       - name: Run tests
         run: npm test
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Generate the contribution chart
-        run: npm run build
+      - name: Build the Pages site from open registrations
+        id: site
+        run: node src/publish-site.js build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITSEASON_TOKEN || github.token }}
-      - name: Add the Pages entry file
-        run: cp pages/index.html dist/index.html
+          GITHUB_TOKEN: ${{ github.token }}
+          GITSEASON_TOKEN: ${{ secrets.GITSEASON_TOKEN }}
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
       - name: Upload the Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: dist
+          path: ${{ steps.site.outputs.site }}
 
   deploy:
     needs: build
@@ -54,7 +65,34 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy the artifact to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  notify:
+    needs: [build, deploy]
+    if: needs.build.outputs.receipts != '[]' && needs.build.outputs.receipts != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Reply with the published SVG links
+        run: node src/publish-site.js notify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITSEASON_RECEIPTS: ${{ needs.build.outputs.receipts }}
+          PAGES_URL: ${{ needs.deploy.outputs.url }}
