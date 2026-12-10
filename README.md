@@ -31,11 +31,14 @@ Each build picks a theme using the current UTC date. The date ranges are inclusi
 | Theme | Dates |
 | --- | --- |
 | New Year | January 1–7 |
+| Valentine’s Day | February 8–14 |
+| Spring | March 20–April 30 |
+| Summer | June 1–August 31 |
 | Halloween | October 25–31 |
 | Christmas | December 1–26 |
 | Classic | All other dates |
 
-The next successful build after a date boundary publishes the selected theme. The dates and palettes live in [src/themes.js](src/themes.js).
+The next successful build after a date boundary publishes the selected theme. The dates, palettes, and icons live in [src/themes.js](src/themes.js).
 
 ## Develop GitSeason
 
