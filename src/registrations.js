@@ -1,4 +1,4 @@
-import { normalizeUsername } from './contributions.js';
+import { chartMarkdown, chartPath, normalizeUsername } from '../pages/chart-links.js';
 
 const apiOrigin = 'https://api.github.com';
 const registrationTitle = '[GitSeason] Register my chart';
@@ -91,8 +91,7 @@ export async function listRegistrations(client) {
 export function chartUrl(pagesUrl, username) {
   const base = new URL(pagesUrl);
   if (base.protocol !== 'https:') throw new Error('The GitHub Pages URL must use HTTPS.');
-  const login = normalizeUsername(username);
-  return new URL(`charts/${login}/auto.svg`, `${base.href.replace(/\/$/, '')}/`).href;
+  return new URL(chartPath(username), `${base.href.replace(/\/$/, '')}/`).href;
 }
 
 export async function notifyRegistrations({ client, registrations, pagesUrl }) {
@@ -131,7 +130,7 @@ export async function notifyRegistrations({ client, registrations, pagesUrl }) {
         'Copy this into your profile README to embed it.',
         '',
         '```md',
-        `![GitHub contribution calendar for ${username}](${url})`,
+        chartMarkdown(username, url),
         '```',
         '',
         'Keep this registration open for automatic updates. Close it to remove the chart after the next successful deployment.',

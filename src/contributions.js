@@ -1,3 +1,5 @@
+import { normalizeUsername } from '../pages/chart-links.js';
+
 const endpoint = 'https://api.github.com/graphql';
 const dayInMilliseconds = 86_400_000;
 
@@ -27,15 +29,6 @@ export const contributionLevels = Object.freeze([
   'THIRD_QUARTILE',
   'FOURTH_QUARTILE',
 ]);
-
-export function normalizeUsername(username) {
-  if (typeof username !== 'string' || username.length > 39 ||
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(username)) {
-    throw new Error('Enter a valid GitHub username.');
-  }
-
-  return username.toLowerCase();
-}
 
 export async function fetchContributions(username, { token, request = fetch } = {}) {
   const login = normalizeUsername(username);

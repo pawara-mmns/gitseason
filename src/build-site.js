@@ -1,4 +1,4 @@
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { buildChart } from './build-chart.js';
 import { chartUrl } from './registrations.js';
@@ -46,6 +46,6 @@ export async function buildSite({ registrations, outputDirectory, pagesUrl, toke
     if (!notified) receipts.push({ username, number });
   }
 
-  await copyFile(new URL('../pages/index.html', import.meta.url), join(outputDirectory, 'index.html'));
+  await cp(new URL('../pages/', import.meta.url), outputDirectory, { recursive: true });
   return receipts;
 }
