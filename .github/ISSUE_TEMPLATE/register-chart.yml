@@ -1,0 +1,17 @@
+name: Register a GitSeason chart
+description: Get a public SVG contribution chart for your GitHub account.
+title: "[GitSeason] Register my chart"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitSeason uses the GitHub account that opens this issue. Keep the prefilled title and submit one registration per account.
+
+        GitSeason will reply here with your SVG link after publishing. Leave the issue open to keep your chart updated. Close your registration to remove it in the next successful deployment.
+  - type: checkboxes
+    id: publish-chart
+    attributes:
+      label: Publish my chart
+      options:
+        - label: Publish and automatically refresh a chart of my public GitHub contributions.
+          required: true
