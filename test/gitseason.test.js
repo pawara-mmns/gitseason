@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { buildChart } from '../src/build-chart.js';
+import { contributionLevels, fetchContributions } from '../src/contributions.js';
+import { renderSvg } from '../src/render-svg.js';
+
+const token = 'test-token';
+const username = 'pawara-mmns';
+
+function githubResponse(...weeks) {
+  const totalContributions = weeks.flat().reduce((total, day) => total + day.contributionCount, 0);
+  return Response.json({
+    data: {
+      user: {
+        contributionsCollection: {
+          contributionCalendar: {
+            totalContributions,
+            weeks: weeks.map((contributionDays) => ({ contributionDays })),
+          },
+        },
+      },
+    },
+  });
+}
+
+function day(date, contributionCount, level) {
+  return { date, contributionCount, contributionLevel: contributionLevels[level] };
+}
+
+test('queries the calendar with an authenticated request and a login variable', async () => {
+  const calendar = await fetchContributions('Pawara-MMNS', {
+    token,
+    request: async (url, options) => {
+      assert.equal(url, 'https://api.github.com/graphql');
+      assert.equal(options.method, 'POST');
+      assert.equal(options.headers.Authorization, `Bearer ${token}`);
+      assert.equal(options.redirect, 'error');
+      assert.ok(options.signal instanceof AbortSignal);
+
+      const body = JSON.parse(options.body);
+      assert.deepEqual(body.variables, { login: username });
+      assert.match(body.query, /user\(login: \$login\)/);
+      assert.match(body.query, /contributionsCollection\s*\{\s*contributionCalendar/);
+
+      return githubResponse([day('2025-01-01', 9, 4), day('2024-12-31', 0, 0)]);
+    },
+  });
+
+  assert.equal(calendar.username, username);
+  assert.equal(calendar.total, 9);
+  assert.deepEqual(calendar.days, [
+    { date: '2024-12-31', timestamp: Date.UTC(2024, 11, 31), count: 0, level: 0 },
+    { date: '2025-01-01', timestamp: Date.UTC(2025, 0, 1), count: 9, level: 4 },
+  ]);
+});
+
+test('rejects an unsafe login and a missing token before calling GitHub', async () => {
+  const request = async () => assert.fail('Should not attempt a network request');
+  await assert.rejects(fetchContributions('../outside', { token, request }), /valid GitHub username/);
+  await assert.rejects(fetchContributions(`${username}\n`, { token, request }), /valid GitHub username/);
+  await assert.rejects(fetchContributions(username, { request }), /Set GITHUB_TOKEN/);
+});
+
+test('handles HTTP errors, GraphQL errors, and unknown users without exposing response details', async () => {
+  const cases = [
+    [new Response(token, { status: 401 }), /HTTP 401/],
+    [new Response(token), /unreadable response/],
+    [Response.json({ errors: [{ message: token }] }), /GraphQL reported an error/],
+    [Response.json({ data: { user: null }, errors: [{ type: 'NOT_FOUND', message: token }] }), /was not found/],
+  ];
+
+  for (const [response, message] of cases) {
+    await assert.rejects(fetchContributions(username, { token, request: async () => response }), (error) => {
+      assert.match(error.message, message);
+      assert.ok(!error.message.includes(token));
+      return true;
+    });
+  }
+});
+
+test('rejects empty, invalid, and duplicate contribution dates', async () => {
+  for (const week of [
+    [],
+    [day('2025-02-30', 1, 1)],
+    [day('2025-02-28', 1, 1), day('2025-02-28', 1, 1)],
+  ]) {
+    await assert.rejects(fetchContributions(username, {
+      token,
+      request: async () => githubResponse(week),
+    }), /invalid contribution (day|date range)/);
+  }
+});
+
+test('renders a partial week and leaves missing dates blank across the year boundary', async () => {
+  const calendar = await fetchContributions(username, {
+    token,
+    request: async () => githubResponse(
+      [day('2024-12-31', 0, 0), day('2025-01-01', 9, 4)],
+      [day('2025-01-05', 1, 1)],
+    ),
+  });
+  const svg = renderSvg(calendar);
+
+  assert.match(svg, /<title id="title">GitHub contribution calendar for @pawara-mmns<\/title>/);
+  assert.match(svg, /10 contributions from 2024-12-31 to 2025-01-05/);
+  assert.match(svg, /x="56" y="100"[^>]+><title>2024-12-31 · 0 contributions/);
+  assert.match(svg, /x="56" y="115"[^>]+fill="#71e0a4"><title>2025-01-01 · 9 contributions/);
+  assert.match(svg, /x="71" y="70"[^>]+><title>2025-01-05 · 1 contribution/);
+  assert.ok(!svg.includes('2025-01-02'));
+});
+
+test('fits 54 calendar columns including a leap day', async () => {
+  const dates = Array.from({ length: 367 }, (_, index) => {
+    const date = new Date(Date.UTC(2023, 11, 30 + index)).toISOString().slice(0, 10);
+    return day(date, 0, 0);
+  });
+  const calendar = await fetchContributions(username, {
+    token,
+    request: async () => githubResponse(dates),
+  });
+  const svg = renderSvg(calendar);
+
+  assert.equal((svg.match(/<title>\d{4}-\d{2}-\d{2}/g) ?? []).length, 367);
+  assert.match(svg, /2024-02-29 · 0 contributions/);
+  assert.match(svg, /x="851" y="85"[^>]+><title>2024-12-30 · 0 contributions/);
+});
+
+test('builds to the stable path and preserves the last chart if refresh fails', async (context) => {
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'gitseason-test-'));
+  context.after(() => rm(outputDirectory, { recursive: true, force: true }));
+  const options = { username, token, outputDirectory };
+  const output = await buildChart({
+    ...options,
+    request: async () => githubResponse([day('2025-01-01', 7, 2)]),
+  });
+
+  const directory = join(outputDirectory, 'charts', username);
+  assert.equal(output, join(directory, 'auto.svg'));
+  assert.match(await readFile(output, 'utf8'), /7 contributions/);
+
+  await buildChart({
+    ...options,
+    request: async () => githubResponse([day('2025-01-01', 12, 3)]),
+  });
+  const previous = await readFile(output, 'utf8');
+  assert.match(previous, /12 contributions/);
+
+  await assert.rejects(buildChart({
+    ...options,
+    request: async () => new Response('Service unavailable', { status: 503 }),
+  }), /HTTP 503/);
+  assert.equal(await readFile(output, 'utf8'), previous);
+  assert.deepEqual(await readdir(directory), ['auto.svg']);
+  assert.ok(!previous.includes(token));
+});
