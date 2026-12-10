@@ -1,0 +1,181 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #edf5f2;
+  background: #0c131a;
+  --panel: #141e27;
+  --border: #30414b;
+  --muted: #aebfc7;
+  --accent: #8ce8b3;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(ellipse at 18% 0, #192e2a 0, transparent 48rem);
+}
+
+a { color: var(--accent); text-underline-offset: 0.22em; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.shell {
+  width: min(100% - 2.5rem, 62rem);
+  margin-inline: auto;
+}
+
+.top-bar { border-bottom: 1px solid #26393e; }
+
+.top-bar-content, .preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.top-bar-content { min-height: 4.4rem; padding-block: 0.7rem; }
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: inherit;
+  font-size: 1.12rem;
+  font-weight: 730;
+  text-decoration: none;
+}
+
+.wordmark-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 0.32rem);
+  gap: 0.13rem;
+}
+
+.wordmark-grid i { aspect-ratio: 1; background: #335b49; border-radius: 0.1rem; }
+.wordmark-grid i:nth-child(3n + 1) { background: #48886a; }
+.wordmark-grid i:nth-child(2n + 4) { background: var(--accent); }
+.repo-link, .svg-link { font-size: 0.88rem; font-weight: 620; }
+
+main { padding-block: clamp(1.9rem, 4vw, 3.5rem) 3rem; }
+
+h1 {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.75rem, 4vw, 2.9rem);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+}
+
+h2 { margin: 0; font-size: 1.14rem; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.intro { margin: 0 0 1.65rem; color: var(--muted); line-height: 1.5; }
+
+.panel {
+  padding: clamp(1rem, 2.6vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--panel);
+  box-shadow: 0 12px 35px #0003;
+}
+
+.panel + .panel { margin-top: 1rem; }
+.registration { margin-top: 1rem; }
+label { display: block; margin-bottom: 0.5rem; font-size: 0.88rem; font-weight: 660; }
+
+.lookup-controls, .markdown-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.username-input {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  background: #0d161e;
+  border: 1px solid var(--border);
+  border-radius: 0.58rem;
+}
+
+.username-input:focus-within { border-color: var(--accent); }
+.username-input span { padding-left: 0.8rem; color: var(--muted); }
+
+input, textarea {
+  min-width: 0;
+  width: 100%;
+  color: inherit;
+  font: 0.9rem/1.5 ui-monospace, monospace;
+}
+
+input {
+  min-height: 2.8rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+input:focus-visible { outline: none; }
+
+button, .button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.8rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.58rem;
+  background: var(--accent);
+  color: #102019;
+  font: 680 0.9rem/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover, .button:hover { background: #aaf5c9; }
+
+.secondary {
+  align-self: start;
+  border-color: #45665a;
+  background: #1b322d;
+  color: #b0f5cf;
+}
+
+.secondary:hover { background: #264438; }
+.status { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.86rem; }
+.status:empty { margin: 0; }
+.preview-header { margin-bottom: 0.85rem; }
+
+.chart-frame {
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: #101922;
+}
+
+.chart-frame img { display: block; width: 100%; height: auto; }
+.markdown-label { margin-top: 1.1rem; }
+
+textarea {
+  flex: 1;
+  min-height: 4.35rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.58rem;
+  background: #0d161e;
+  resize: vertical;
+}
+
+.registration p { margin: 0.55rem 0 1rem; color: var(--muted); line-height: 1.5; }
+
+@media (max-width: 36rem) {
+  .shell { width: calc(100% - 1.5rem); }
+  .lookup-controls, .markdown-controls { flex-direction: column; }
+  .secondary { align-self: stretch; }
+}

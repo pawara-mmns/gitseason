@@ -3,22 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GitSeason · pawara-mmns</title>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; background: #0b121c; color: #f1f5f9; font: 1rem system-ui, sans-serif; }
-    main { max-width: 888px; margin: 4rem auto; padding: 0 1.25rem; }
-    h1 { margin: 0 0 1rem; font-size: 2rem; }
-    img { display: block; width: 100%; height: auto; }
-    a { display: inline-block; margin-top: 1rem; color: #71e0a4; }
-  </style>
+  <meta name="description" content="Preview your GitSeason contribution chart and copy Markdown for your GitHub profile.">
+  <title>GitSeason · GitHub contribution charts</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main>
-    <h1>GitSeason</h1>
-    <img src="charts/pawara-mmns/auto.svg" width="888" height="220" alt="GitHub contribution calendar for pawara-mmns">
-    <a href="charts/pawara-mmns/auto.svg">Open the SVG chart</a>
-    <p><a href="https://github.com/pawara-mmns/gitseason/issues/new?template=register-chart.yml">Register your own chart</a></p>
+  <header class="top-bar">
+    <div class="shell top-bar-content">
+      <a class="wordmark" href="./">
+        <span class="wordmark-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        GitSeason
+      </a>
+      <a class="repo-link" href="https://github.com/pawara-mmns/gitseason">GitHub repository</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <h1>Preview your contribution chart</h1>
+    <p class="intro">Look up a published chart and copy the Markdown for your GitHub profile.</p>
+
+    <form id="lookup" class="panel">
+      <label for="username">GitHub username</label>
+      <div class="lookup-controls">
+        <div class="username-input">
+          <span aria-hidden="true">@</span>
+          <input id="username" name="username" type="text" value="pawara-mmns" required autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="lookup-status">
+        </div>
+        <button type="submit">Preview chart</button>
+      </div>
+      <p id="lookup-status" class="status" role="status"></p>
+    </form>
+
+    <section id="preview" class="panel" aria-labelledby="preview-title" hidden>
+      <div class="preview-header">
+        <h2 id="preview-title">Chart preview</h2>
+        <a id="svg-link" class="svg-link" href="charts/pawara-mmns/auto.svg">Open SVG</a>
+      </div>
+      <div class="chart-frame">
+        <img id="chart" width="888" height="220" alt="">
+      </div>
+      <label class="markdown-label" for="markdown">README Markdown</label>
+      <div class="markdown-controls">
+        <textarea id="markdown" rows="2" readonly spellcheck="false"></textarea>
+        <button id="copy" type="button" class="secondary">Copy Markdown</button>
+      </div>
+      <p id="copy-status" class="status" role="status"></p>
+    </section>
+
+    <section id="registration" class="panel registration" aria-labelledby="registration-title" hidden>
+      <h2 id="registration-title">No chart published yet</h2>
+      <p id="registration-detail"></p>
+      <a class="button" href="https://github.com/pawara-mmns/gitseason/issues/new?template=register-chart.yml">Open registration form</a>
+    </section>
+
+    <noscript>
+      <p>Enable JavaScript for chart lookup, or <a href="charts/pawara-mmns/auto.svg">open the project chart</a>.</p>
+      <p><a href="https://github.com/pawara-mmns/gitseason/issues/new?template=register-chart.yml">Open registration form</a></p>
+    </noscript>
   </main>
 </body>
 </html>
