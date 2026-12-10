@@ -38,6 +38,19 @@ Open `dist/charts/pawara-mmns/auto.svg` after a successful build. A failed fetch
 
 The workflow runs at `00:17`, `06:17`, `12:17`, and `18:17` UTC on the default branch. Each run tests, builds, uploads `dist/` as a Pages artifact, and explicitly deploys it in the same workflow. The deployment job gets Pages and OIDC write access. A failed build leaves the prior deployment online. GitHub may delay scheduled runs or disable them after 60 days without repository activity. [Custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Scheduled workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
+## Seasonal themes
+
+Each build picks a theme using the current UTC date. The date ranges are inclusive and repeat every year.
+
+| Theme | Dates |
+| --- | --- |
+| New Year | January 1–7 |
+| Halloween | October 25–31 |
+| Christmas | December 1–26 |
+| Classic | All other dates |
+
+The first successful run after a boundary publishes the new theme at the same SVG URL. Edit [src/themes.js](src/themes.js) to change the dates or palettes.
+
 ## Chart URL
 
 After the first successful deployment, open the [Pages preview](https://pawara-mmns.github.io/gitseason/) or the [direct SVG](https://pawara-mmns.github.io/gitseason/charts/pawara-mmns/auto.svg). Each deployment refreshes the same URLs. GitHub's image cache can delay the refresh in an embedded README.
