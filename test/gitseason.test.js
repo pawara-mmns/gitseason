@@ -242,10 +242,13 @@ test('refreshes the same SVG with the selected theme colors and legend', async (
     assert.ok(svg.includes(`${name} theme.`));
     assert.ok(svg.includes(`GitSeason · ${name}`));
     assert.match(svg, /viewBox="0 0 888 220"/);
+    assert.match(svg, /data-gitseason-theme="1"/);
     assert.match(svg, /<linearGradient id="card-background"/);
     assert.match(svg, /<path d="[^"]+"[^>]+aria-hidden="true"\/>/);
+    assert.match(svg, /data-theme-label=""/);
+    assert.match(svg, /data-theme-icon=""/);
     assert.ok(svg.includes(`fill="${color}"><title>2026-10-31 · 5 contributions`));
-    assert.match(svg, new RegExp(`x="795" y="189"[^>]+fill="${color}"/>`));
+    assert.match(svg, new RegExp(`x="795" y="189"[^>]+data-level="3" fill="${color}"/>`));
   }
 
   assert.deepEqual(await readdir(directory), ['auto.svg']);

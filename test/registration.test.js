@@ -129,7 +129,7 @@ test('publishes the owner and registered charts, retains stale charts, and omits
   assert.match(await readFile(join(charts, 'new-user', 'auto.svg'), 'utf8'), /5 contributions/);
   assert.equal(await readFile(join(charts, 'previous-user', 'auto.svg'), 'utf8'), cachedChart);
   assert.match(await readFile(join(outputDirectory, 'index.html'), 'utf8'), /template=register-chart\.yml/);
-  for (const asset of ['app.js', 'chart-links.js', 'styles.css']) {
+  for (const asset of ['app.js', 'chart-links.js', 'styles.css', 'theme-catalog.js', 'theme-preview.js']) {
     const expected = await readFile(new URL(`../pages/${asset}`, import.meta.url), 'utf8');
     assert.equal(await readFile(join(outputDirectory, asset), 'utf8'), expected);
   }
