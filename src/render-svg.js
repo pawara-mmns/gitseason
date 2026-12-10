@@ -20,6 +20,7 @@ export function renderSvg({ username, total, days }, theme = classicTheme) {
   const lastDay = days.at(-1);
   const weekStart = firstDay.timestamp - new Date(firstDay.timestamp).getUTCDay() * dayInMilliseconds;
   const summary = `${numberFormat.format(total)} ${total === 1 ? 'contribution' : 'contributions'}`;
+  const usernameSize = username.length > 29 ? 16 : 21;
   const monthLabels = [];
   let previousLabelWeek = -3;
 
@@ -51,10 +52,21 @@ export function renderSvg({ username, total, days }, theme = classicTheme) {
     '<svg xmlns="http://www.w3.org/2000/svg" width="888" height="220" viewBox="0 0 888 220" role="img" aria-labelledby="title description">',
     `  <title id="title">GitHub contribution calendar for @${username}</title>`,
     `  <desc id="description">${summary} from ${firstDay.date} to ${lastDay.date}. Columns are weeks and rows are days, starting on Sunday. ${theme.name} theme.</desc>`,
-    `  <rect x="0.5" y="0.5" width="887" height="219" rx="16" fill="${theme.background}" stroke="${theme.border}"/>`,
+    '  <defs>',
+    '    <linearGradient id="card-background" x1="0%" y1="0%" x2="100%" y2="85%">',
+    `      <stop offset="0%" stop-color="${theme.background}"/>`,
+    `      <stop offset="100%" stop-color="${theme.glow}"/>`,
+    '    </linearGradient>',
+    '  </defs>',
+    `  <rect x="0.5" y="0.5" width="887" height="219" rx="16" fill="url(#card-background)" stroke="${theme.border}"/>`,
+    `  <path d="M24 47h840" stroke="${theme.border}" opacity=".65"/>`,
     '  <g font-family="system-ui, sans-serif">',
-    `    <text x="24" y="35" fill="${theme.text}" font-size="21" font-weight="700">@${username}</text>`,
-    `    <text x="864" y="35" text-anchor="end" fill="${theme.accent}" font-size="14" font-weight="700">GitSeason · ${theme.name}</text>`,
+    `    <text x="24" y="34" fill="${theme.text}" font-size="${usernameSize}" font-weight="700">@${username}</text>`,
+    '    <g transform="translate(652 13)">',
+    `      <rect width="212" height="28" rx="14" fill="${theme.background}" stroke="${theme.border}"/>`,
+    `      <path d="${theme.icon}" transform="translate(10 5) scale(.75)" fill="none" stroke="${theme.accent}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"/>`,
+    `      <text x="35" y="18.5" fill="${theme.accent}" font-size="12.5" font-weight="700">GitSeason · ${theme.name}</text>`,
+    '    </g>',
     `    <g fill="${theme.mutedText}" font-size="11">`,
     ...[...months, ...weekdays].map((label) => `      ${label}`),
     '    </g>',
