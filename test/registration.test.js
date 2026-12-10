@@ -3,8 +3,9 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { chartMarkdown, chartPath, hasPublishedChart } from '../pages/chart-links.js';
 import { buildSite } from '../src/build-site.js';
-import { createIssueClient, listRegistrations, notifyRegistrations } from '../src/registrations.js';
+import { chartUrl, createIssueClient, listRegistrations, notifyRegistrations } from '../src/registrations.js';
 
 const repository = 'pawara-mmns/gitseason';
 const pagesUrl = 'https://pawara-mmns.github.io/gitseason';
@@ -128,6 +129,39 @@ test('publishes the owner and registered charts, retains stale charts, and omits
   assert.match(await readFile(join(charts, 'new-user', 'auto.svg'), 'utf8'), /5 contributions/);
   assert.equal(await readFile(join(charts, 'previous-user', 'auto.svg'), 'utf8'), cachedChart);
   assert.match(await readFile(join(outputDirectory, 'index.html'), 'utf8'), /template=register-chart\.yml/);
+  for (const asset of ['app.js', 'chart-links.js', 'styles.css']) {
+    const expected = await readFile(new URL(`../pages/${asset}`, import.meta.url), 'utf8');
+    assert.equal(await readFile(join(outputDirectory, asset), 'utf8'), expected);
+  }
+});
+
+test('uses the same canonical SVG and Markdown links for the site and registration replies', () => {
+  const username = 'Pawara-MMNS';
+  const svgUrl = 'https://pawara-mmns.github.io/gitseason/charts/pawara-mmns/auto.svg';
+  assert.equal(new URL(chartPath(username), `${pagesUrl}/`).href, svgUrl);
+  assert.equal(new URL(chartPath(username), `${pagesUrl}/index.html`).href, svgUrl);
+  assert.equal(chartUrl(pagesUrl, username), svgUrl);
+  assert.equal(chartMarkdown(username, svgUrl), `![GitHub contribution calendar for pawara-mmns](${svgUrl})`);
+  assert.throws(() => chartPath('../somewhere'), /valid GitHub username/);
+});
+
+test('offers registration for a missing SVG without treating a network or Pages error as a missing chart', async () => {
+  const url = chartUrl(pagesUrl, 'registered-user');
+  const controller = new AbortController();
+  const available = await hasPublishedChart(url, {
+    signal: controller.signal,
+    request: async (requestedUrl, options) => {
+      assert.equal(requestedUrl, url);
+      assert.deepEqual(options, { method: 'HEAD', cache: 'no-store', signal: controller.signal });
+      return new Response(null, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8' } });
+    },
+  });
+  assert.equal(available, true);
+  assert.equal(await hasPublishedChart(url, { request: async () => new Response(null, { status: 404 }) }), false);
+
+  for (const response of [new Response(null, { status: 503 }), new Response('unexpected HTML')]) {
+    await assert.rejects(hasPublishedChart(url, { request: async () => response }), /could not be checked/);
+  }
 });
 
 test('delivers an SVG URL once and recovers if labeling failed after sending it', async () => {
