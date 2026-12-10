@@ -193,6 +193,18 @@ test('selects seasonal themes at inclusive UTC boundaries each year', () => {
     ['2027-01-01T05:30:00+05:30', 'New Year'],
     ['2027-01-07T23:59:59Z', 'New Year'],
     ['2027-01-08T00:00:00Z', 'Classic'],
+    ['2027-02-07T23:59:59Z', 'Classic'],
+    ['2027-02-08T00:00:00Z', 'Valentine’s Day'],
+    ['2027-02-14T23:59:59Z', 'Valentine’s Day'],
+    ['2027-02-15T00:00:00Z', 'Classic'],
+    ['2027-03-19T23:59:59Z', 'Classic'],
+    ['2027-03-20T00:00:00Z', 'Spring'],
+    ['2027-04-30T23:59:59Z', 'Spring'],
+    ['2027-05-01T00:00:00Z', 'Classic'],
+    ['2027-05-31T23:59:59Z', 'Classic'],
+    ['2027-06-01T00:00:00Z', 'Summer'],
+    ['2027-08-31T23:59:59Z', 'Summer'],
+    ['2027-09-01T00:00:00Z', 'Classic'],
     ['2027-10-25T00:00:00Z', 'Halloween'],
     ['2027-12-01T00:00:00Z', 'Christmas'],
   ];
@@ -210,7 +222,10 @@ test('refreshes the same SVG with the selected theme colors and legend', async (
     ['2026-10-31', 'Halloween', '#eb792f'],
     ['2026-12-10', 'Christmas', '#e66a68'],
     ['2027-01-05', 'New Year', '#e8b757'],
+    ['2027-02-14', 'Valentine’s Day', '#ed7098'],
     ['2027-02-15', 'Classic', '#36b37e'],
+    ['2027-04-02', 'Spring', '#8acf70'],
+    ['2027-07-15', 'Summer', '#f99857'],
   ];
 
   for (const [date, name, color] of expected) {
@@ -226,6 +241,9 @@ test('refreshes the same SVG with the selected theme colors and legend', async (
     const svg = await readFile(path, 'utf8');
     assert.ok(svg.includes(`${name} theme.`));
     assert.ok(svg.includes(`GitSeason · ${name}`));
+    assert.match(svg, /viewBox="0 0 888 220"/);
+    assert.match(svg, /<linearGradient id="card-background"/);
+    assert.match(svg, /<path d="[^"]+"[^>]+aria-hidden="true"\/>/);
     assert.ok(svg.includes(`fill="${color}"><title>2026-10-31 · 5 contributions`));
     assert.match(svg, new RegExp(`x="795" y="189"[^>]+fill="${color}"/>`));
   }
