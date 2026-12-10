@@ -6,6 +6,7 @@ import test from 'node:test';
 import { buildChart } from '../src/build-chart.js';
 import { contributionLevels, fetchContributions } from '../src/contributions.js';
 import { renderSvg } from '../src/render-svg.js';
+import { themeForDate } from '../src/themes.js';
 
 const token = 'test-token';
 const username = 'pawara-mmns';
@@ -176,4 +177,58 @@ test('builds to the stable path and preserves the last chart if refresh fails', 
   assert.equal(await readFile(output, 'utf8'), previous);
   assert.deepEqual(await readdir(directory), ['auto.svg']);
   assert.ok(!previous.includes(token));
+});
+
+test('selects seasonal themes at inclusive UTC boundaries each year', () => {
+  const expected = [
+    ['2026-10-24T23:59:59Z', 'Classic'],
+    ['2026-10-25T00:00:00Z', 'Halloween'],
+    ['2026-10-31T23:59:59Z', 'Halloween'],
+    ['2026-11-01T00:00:00Z', 'Classic'],
+    ['2026-11-30T23:59:59Z', 'Classic'],
+    ['2026-12-01T00:00:00Z', 'Christmas'],
+    ['2026-12-26T23:59:59Z', 'Christmas'],
+    ['2026-12-27T00:00:00Z', 'Classic'],
+    ['2027-01-01T05:29:59+05:30', 'Classic'],
+    ['2027-01-01T05:30:00+05:30', 'New Year'],
+    ['2027-01-07T23:59:59Z', 'New Year'],
+    ['2027-01-08T00:00:00Z', 'Classic'],
+    ['2027-10-25T00:00:00Z', 'Halloween'],
+    ['2027-12-01T00:00:00Z', 'Christmas'],
+  ];
+
+  for (const [timestamp, name] of expected) {
+    assert.equal(themeForDate(new Date(timestamp)).name, name, timestamp);
+  }
+});
+
+test('refreshes the same SVG with the selected theme colors and legend', async (context) => {
+  const outputDirectory = await mkdtemp(join(tmpdir(), 'gitseason-themes-'));
+  context.after(() => rm(outputDirectory, { recursive: true, force: true }));
+  const directory = join(outputDirectory, 'charts', username);
+  const expected = [
+    ['2026-10-31', 'Halloween', '#eb792f'],
+    ['2026-12-10', 'Christmas', '#e66a68'],
+    ['2027-01-05', 'New Year', '#e8b757'],
+    ['2027-02-15', 'Classic', '#36b37e'],
+  ];
+
+  for (const [date, name, color] of expected) {
+    const path = await buildChart({
+      username,
+      token,
+      outputDirectory,
+      date: new Date(`${date}T12:00:00Z`),
+      request: async () => githubResponse([day('2026-10-31', 5, 3)]),
+    });
+    assert.equal(path, join(directory, 'auto.svg'));
+
+    const svg = await readFile(path, 'utf8');
+    assert.ok(svg.includes(`${name} theme.`));
+    assert.ok(svg.includes(`GitSeason · ${name}`));
+    assert.ok(svg.includes(`fill="${color}"><title>2026-10-31 · 5 contributions`));
+    assert.match(svg, new RegExp(`x="795" y="189"[^>]+fill="${color}"/>`));
+  }
+
+  assert.deepEqual(await readdir(directory), ['auto.svg']);
 });
