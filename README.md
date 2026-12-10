@@ -12,6 +12,8 @@ GitSeason turns your GitHub contribution calendar into a seasonal SVG for your p
 2. If a chart is available, select **Copy Markdown** and paste it into your profile README. **Open SVG** opens the image directly.
 3. If your chart is missing, select **Open registration form**. Sign in as the account you want to register, keep the prefilled title, check the consent box, and submit. GitSeason posts your SVG link and Markdown in the issue after deployment.
 
+Use **Preview theme** to try any of the seven themes on a published chart. The copied Markdown continues to use the automatic chart, which switches with the season.
+
 One open registration per account is enough. Keep the issue open for updates. Closing it removes your chart after the next successful deployment unless you have another open registration. The example `pawara-mmns` chart is built in and stays published.
 
 ## Chart URLs and updates
@@ -38,7 +40,7 @@ Each build picks a theme using the current UTC date. The date ranges are inclusi
 | Christmas | December 1–26 |
 | Classic | All other dates |
 
-The next successful build after a date boundary publishes the selected theme. The dates, palettes, and icons live in [src/themes.js](src/themes.js).
+The next successful build after a date boundary publishes the automatic theme. The [theme schedule](src/themes.js) sets the dates in UTC. The [shared theme catalog](pages/theme-catalog.js) defines the palettes and icons used in both the preview and the published chart.
 
 ## Develop GitSeason
 
