@@ -102,9 +102,14 @@ export async function fetchContributions(username, { token, request = fetch } = 
     return { date: day.date, timestamp, count: day.contributionCount, level };
   }).sort((first, second) => first.timestamp - second.timestamp);
 
-  if (days.length === 0 || days.at(-1).timestamp - days[0].timestamp > 366 * dayInMilliseconds ||
-      days.some((day, index) => index > 0 && day.timestamp === days[index - 1].timestamp)) {
-    throw new Error('GitHub GraphQL returned an invalid contribution date range.');
+  if (days.length === 0) {
+    throw new Error('GitHub GraphQL returned an invalid contribution date range with no calendar days. Check public contribution access for the token.');
+  }
+  if (days.at(-1).timestamp - days[0].timestamp > 366 * dayInMilliseconds) {
+    throw new Error(`GitHub GraphQL returned an invalid contribution date range from ${days[0].date} to ${days.at(-1).date}.`);
+  }
+  if (days.some((day, index) => index > 0 && day.timestamp === days[index - 1].timestamp)) {
+    throw new Error('GitHub GraphQL returned an invalid contribution date range with duplicate dates.');
   }
 
   return { username: login, total: calendar.totalContributions, days };
