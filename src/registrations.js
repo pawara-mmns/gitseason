@@ -2,7 +2,7 @@ import { normalizeUsername } from './contributions.js';
 
 const apiOrigin = 'https://api.github.com';
 const registrationTitle = '[GitSeason] Register my chart';
-const consent = '- [x] Publish and automatically refresh a chart of my public GitHub contributions.';
+const consent = /^- \[[xX]\] Publish and automatically refresh a chart of my public GitHub contributions\.$/;
 const publishedLabel = 'gitseason-published';
 const receiptMarker = '<!-- gitseason:chart-ready -->';
 
@@ -57,7 +57,7 @@ export function createIssueClient({ repository, token, request = fetch }) {
 function registrationFromIssue(issue) {
   if (issue?.state !== 'open' || issue.pull_request || issue.user?.type !== 'User' ||
       issue.title !== registrationTitle || !Number.isSafeInteger(issue.number) || issue.number < 1 ||
-      typeof issue.body !== 'string' || !issue.body.split(/\r?\n/).some((line) => line.trim() === consent)) {
+      typeof issue.body !== 'string' || !issue.body.split(/\r?\n/).some((line) => consent.test(line.trim()))) {
     return null;
   }
 
