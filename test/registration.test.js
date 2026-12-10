@@ -58,7 +58,7 @@ test('paginates registrations and trusts only the author of an open, consenting 
 
     return Response.json([
       issue(8, 'FIRST-user'),
-      issue(9, 'Second-User', { labels: [label] }),
+      issue(9, 'Second-User', { body: `### Publish my chart\r\n\r\n- [X] ${acceptance}`, labels: [label] }),
       issue(10, 'unrelated', { title: 'Report an error' }),
     ]);
   };
