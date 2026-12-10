@@ -40,6 +40,16 @@
         <h2 id="preview-title">Chart preview</h2>
         <a id="svg-link" class="svg-link" href="charts/pawara-mmns/auto.svg">Open SVG</a>
       </div>
+      <div class="theme-controls">
+        <div>
+          <label for="preview-theme">Preview theme</label>
+          <select id="preview-theme" aria-describedby="theme-hint">
+            <option value="auto">Automatic</option>
+          </select>
+        </div>
+        <p id="theme-hint">Your README Markdown always uses the automatic chart.</p>
+      </div>
+      <p id="theme-status" class="status theme-status" role="status"></p>
       <div class="chart-frame">
         <img id="chart" width="888" height="220" alt="">
       </div>

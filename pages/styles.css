@@ -153,6 +153,28 @@ button:hover, .button:hover { background: #aaf5c9; }
 .status:empty { margin: 0; }
 .preview-header { margin-bottom: 0.85rem; }
 
+.theme-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+.theme-controls select {
+  min-height: 2.5rem;
+  min-width: 10.5rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.58rem;
+  background: #0d161e;
+  color: inherit;
+  font: 0.9rem system-ui, sans-serif;
+}
+
+.theme-controls p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.82rem; }
+.theme-status:not(:empty) { margin: 0 0 0.8rem; }
+
 .chart-frame {
   overflow: hidden;
   border-radius: 0.65rem;
@@ -178,4 +200,7 @@ textarea {
   .shell { width: calc(100% - 1.5rem); }
   .lookup-controls, .markdown-controls { flex-direction: column; }
   .secondary { align-self: stretch; }
+  .theme-controls { align-items: stretch; flex-direction: column; }
+  .theme-controls select { width: 100%; }
+  .theme-controls p { margin-bottom: 0; }
 }
