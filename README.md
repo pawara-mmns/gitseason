@@ -2,6 +2,10 @@
 
 GitSeason turns a GitHub user's past year of contribution activity into an SVG. Node.js fetches the calendar from GitHub GraphQL and renders a heatmap. GitHub Actions regenerates the files and deploys them directly to GitHub Pages. The project uses only GitHub services and has zero npm dependencies. GitHub Free includes Pages and standard hosted runners for public repositories. [Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) · [Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 
+## Preview and copy Markdown
+
+On the [GitSeason site](https://pawara-mmns.github.io/gitseason/), enter your GitHub username and select **Preview chart**. If your chart is available, use **Copy Markdown** to embed it in your profile README or **Open SVG** to view the chart on its own. If your chart is still missing, use **Open registration form** or check your existing registration issue for its status.
+
 ## Register your chart
 
 1. Sign in to GitHub and open the [GitSeason registration form](https://github.com/pawara-mmns/gitseason/issues/new?template=register-chart.yml).
