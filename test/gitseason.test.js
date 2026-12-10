@@ -128,6 +128,27 @@ test('fits 54 calendar columns including a leap day', async () => {
   assert.match(svg, /x="851" y="85"[^>]+><title>2024-12-30 · 0 contributions/);
 });
 
+test('renders GitHub’s calendar when it pads the first week back to Sunday', async () => {
+  const dates = Array.from({ length: 369 }, (_, index) => {
+    const date = new Date(Date.UTC(2025, 11, 7 + index)).toISOString().slice(0, 10);
+    return day(date, 1, 1);
+  });
+  const weeks = [];
+  for (let index = 0; index < dates.length; index += 7) {
+    weeks.push(dates.slice(index, index + 7));
+  }
+
+  const calendar = await fetchContributions(username, {
+    token,
+    request: async () => githubResponse(...weeks),
+  });
+  const svg = renderSvg(calendar);
+
+  assert.match(svg, /369 contributions from 2025-12-07 to 2026-12-10/);
+  assert.match(svg, /x="56" y="70"[^>]+><title>2025-12-07 · 1 contribution/);
+  assert.match(svg, /x="836" y="130"[^>]+><title>2026-12-10 · 1 contribution/);
+});
+
 test('builds to the stable path and preserves the last chart if refresh fails', async (context) => {
   const outputDirectory = await mkdtemp(join(tmpdir(), 'gitseason-test-'));
   context.after(() => rm(outputDirectory, { recursive: true, force: true }));
